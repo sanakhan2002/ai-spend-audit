@@ -7,6 +7,7 @@ import { auditEngine } from "@/utils/auditEngine";
 export default function ResultsPage() {
 
   const [result, setResult] = useState<any>(null);
+  const [summary, setSummary] = useState("");
 
   useEffect(() => {
 
@@ -23,6 +24,25 @@ export default function ResultsPage() {
       );
 
       setResult(audit);
+
+      fetch("/api/summary", {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          tool: parsed.tool,
+          plan: parsed.plan,
+          teamSize: parsed.teamSize,
+          savings: audit.savings,
+        }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          setSummary(data.summary);
+        });
     }
 
   }, []);
@@ -52,37 +72,49 @@ export default function ResultsPage() {
 
           <div className="grid gap-6">
 
-  <div className="bg-black border border-zinc-800 rounded-2xl p-6">
-    <h3 className="text-xl font-semibold mb-2">
-      Recommendation
-    </h3>
+            <div className="bg-black border border-zinc-800 rounded-2xl p-6">
+              <h3 className="text-xl font-semibold mb-2">
+                Recommendation
+              </h3>
 
-    <p className="text-gray-300">
-      {result.recommendation}
-    </p>
-  </div>
+              <p className="text-gray-300">
+                {result.recommendation}
+              </p>
+            </div>
 
-  <div className="bg-black border border-zinc-800 rounded-2xl p-6">
-    <h3 className="text-xl font-semibold mb-2">
-      Monthly Savings
-    </h3>
+            <div className="bg-black border border-zinc-800 rounded-2xl p-6">
+              <h3 className="text-xl font-semibold mb-2">
+                Monthly Savings
+              </h3>
 
-    <p className="text-4xl font-bold text-green-400">
-      ${result.savings}
-    </p>
-  </div>
+              <p className="text-4xl font-bold text-green-400">
+                ${result.savings}
+              </p>
+            </div>
 
-  <div className="bg-black border border-zinc-800 rounded-2xl p-6">
-    <h3 className="text-xl font-semibold mb-2">
-      Why This Matters
-    </h3>
+            <div className="bg-black border border-zinc-800 rounded-2xl p-6">
+              <h3 className="text-xl font-semibold mb-2">
+                Why This Matters
+              </h3>
 
-    <p className="text-gray-300">
-      {result.reason}
-    </p>
-  </div>
+              <p className="text-gray-300">
+                {result.reason}
+              </p>
+            </div>
 
-</div>
+          </div>
+
+        </div>
+
+        <div className="mt-8 bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
+
+          <h2 className="text-2xl font-semibold mb-4">
+            AI Summary
+          </h2>
+
+          <p className="text-gray-300 leading-8">
+            {summary || "Generating AI insights..."}
+          </p>
 
         </div>
 
