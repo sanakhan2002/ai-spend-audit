@@ -47,6 +47,21 @@ export default function ResultsPage() {
 
   }, []);
 
+  const createShareLink = () => {
+
+    const shareData = encodeURIComponent(
+      JSON.stringify({
+        result,
+        summary,
+      })
+    );
+
+    const shareUrl =
+      `${window.location.origin}/share?data=${shareData}`;
+
+    window.open(shareUrl, "_blank");
+  };
+
   if (!result) {
     return (
       <main className="min-h-screen bg-black text-white flex items-center justify-center">
@@ -117,6 +132,13 @@ export default function ResultsPage() {
           </p>
 
         </div>
+
+        <button
+          onClick={createShareLink}
+          className="mt-8 w-full bg-white text-black py-4 rounded-2xl font-semibold hover:opacity-90 transition"
+        >
+          Copy Shareable Report Link
+        </button>
 
       </div>
 
